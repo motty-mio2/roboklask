@@ -32,7 +32,7 @@ constexpr int PHYSICAL_BACK =
     300 * MOTOR_STEPS_NUM /
     MOTOR_STEPS_DEN; // スイッチ解除のための物理的な戻り量
 constexpr int XSTEP =
-    (2500 * 2) * MOTOR_STEPS_NUM / MOTOR_STEPS_DEN - STEP_BACK_X * 2;
+    (2740 * 2) * MOTOR_STEPS_NUM / MOTOR_STEPS_DEN - STEP_BACK_X * 2;
 constexpr int YSTEP =
     (1500 * 2 + 100) * MOTOR_STEPS_NUM / MOTOR_STEPS_DEN - STEP_BACK_Y;
 
