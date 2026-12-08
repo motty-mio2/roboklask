@@ -44,14 +44,14 @@ constexpr long HOMING_CHUNK = -10;
 // MOTOR_STEPS_NUM/DEN に追従する。
 //
 // 目安: 17HS4401S (200 steps/rev) + 1/8 マイクロステップ = 1600 steps/rev
-//   OPERATIONAL_SPEED_RPS = 5.0  -> 300 rpm / 8000 steps/s
-//   OPERATIONAL_ACCEL_RPS2 = 8.0 -> 最高速まで 0.625 s
+//   OPERATIONAL_SPEED_RPS = 2.0  -> 120 rpm / 3200 steps/s
+//   OPERATIONAL_ACCEL_RPS2 = 3.0 -> 最高速まで 0.67 s
 // ストライカーが滑る/脱調する -> ACCEL を下げる
 // 動き出しが鈍い            -> ACCEL を上げる（ベルトの張りに注意）
 // ---------------------------------------------------------------------------
 constexpr float HOMING_SPEED_RPS = 0.5f;
 constexpr float HOMING_ACCEL_RPS2 = 1.0f;
-constexpr float OPERATIONAL_SPEED_RPS = 5.0f;
-constexpr float OPERATIONAL_ACCEL_RPS2 = 8.0f;
+constexpr float OPERATIONAL_SPEED_RPS = 2.0f;
+constexpr float OPERATIONAL_ACCEL_RPS2 = 3.0f;
 
 #endif // MOTOR_CONFIG_H_
