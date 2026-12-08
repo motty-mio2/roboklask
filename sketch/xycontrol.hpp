@@ -167,9 +167,22 @@ public:
 
       move(corner);
 
+      bool collision = false;
       while (stepper1.distanceToGo() != 0 || stepper2.distanceToGo() != 0) {
+        if (digitalRead(sw_x) == HIGH || digitalRead(sw_y) == HIGH) {
+          Serial.println("testCorners: LIMIT DETECTED! Stopping.");
+          // 即座にパルス送信を終了する（減速によるオーバーランを防ぐ）
+          stepper1.setCurrentPosition(stepper1.currentPosition());
+          stepper2.setCurrentPosition(stepper2.currentPosition());
+          collision = true;
+          break;
+        }
         stepper1.run();
         stepper2.run();
+      }
+
+      if (collision) {
+        break;
       }
 
       delay(1000); // 動作確認のために各角で1秒静止
