@@ -42,6 +42,8 @@ public:
             const int m2_dir, const int sw_x, const int sw_y)
       : stepper1(AccelStepper(1, m1_step, m1_dir)),
         stepper2(AccelStepper(1, m2_step, m2_dir)), sw_x(sw_x), sw_y(sw_y) {
+    stepper1.setPinsInverted(INVERT_M1_DIR, false, false);
+    stepper2.setPinsInverted(INVERT_M2_DIR, false, false);
     setHomingSpeed();
   }
 
