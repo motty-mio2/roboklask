@@ -34,7 +34,8 @@ constexpr int PHYSICAL_BACK =
 constexpr int XSTEP =
     (2700 * 2) * MOTOR_STEPS_NUM / MOTOR_STEPS_DEN - STEP_BACK_X * 2;
 constexpr int YSTEP =
-    (1500 * 2 + 100) * MOTOR_STEPS_NUM / MOTOR_STEPS_DEN - STEP_BACK_Y;
+    ((1500 * 2 + 100) * MOTOR_STEPS_NUM / MOTOR_STEPS_DEN - STEP_BACK_Y) * 85 /
+    100;
 
 constexpr long HOMING_CHUNK = -10;
 
