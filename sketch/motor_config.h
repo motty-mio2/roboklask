@@ -35,7 +35,8 @@ constexpr int XSTEP =
     (2700 * 2) * MOTOR_STEPS_NUM / MOTOR_STEPS_DEN - STEP_BACK_X * 2;
 constexpr int YSTEP =
     ((1500 * 2 + 100) * MOTOR_STEPS_NUM / MOTOR_STEPS_DEN - STEP_BACK_Y) * 85 /
-    100;
+        100 -
+    430; // 前後長をさらに約5cm (430 steps) 削減
 
 constexpr long HOMING_CHUNK = -10;
 
