@@ -53,7 +53,7 @@ constexpr long HOMING_CHUNK = -10;
 // ---------------------------------------------------------------------------
 constexpr float HOMING_SPEED_RPS = 0.5f;
 constexpr float HOMING_ACCEL_RPS2 = 1.0f;
-constexpr float OPERATIONAL_SPEED_RPS = 2.0f;
-constexpr float OPERATIONAL_ACCEL_RPS2 = 3.0f;
+constexpr float OPERATIONAL_SPEED_RPS = 6.0f;
+constexpr float OPERATIONAL_ACCEL_RPS2 = 10.0f;
 
 #endif // MOTOR_CONFIG_H_
