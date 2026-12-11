@@ -38,10 +38,10 @@ class Config(BaseSettings):
 
     model_path: Path = get_default_model_path()
 
-    # Control & motor parameters (synced with klask_mujoco & motor_config.h: 6.0 rev/s, 10.0 rev/s^2)
+    # Control & motor parameters (synced with klask_mujoco & motor_config.h: 6.0 rev/s, 7.0 rev/s^2)
     inference_hz: float = 30.0
     motor_max_velocity: float = 0.14
-    motor_max_accel: float = 0.23
+    motor_max_accel: float = 0.16
     collision_avoidance_decel_dist: float = 0.09
     collision_avoidance_min_clearance: float = 0.0075 * 1.8
     peg_radius: float = 0.0075

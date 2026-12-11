@@ -33,7 +33,7 @@ constexpr int PHYSICAL_BACK =
     MOTOR_STEPS_DEN; // スイッチ解除のための物理的な戻り量
 constexpr int XSTEP =
     (2700 * 2) * MOTOR_STEPS_NUM / MOTOR_STEPS_DEN - STEP_BACK_X * 2 +
-    172; // 右側を約2cm (172 steps) 延長
+    344; // 右側を合計約4cm (344 steps) 延長
 constexpr int YSTEP =
     ((1500 * 2 + 100) * MOTOR_STEPS_NUM / MOTOR_STEPS_DEN - STEP_BACK_Y) * 85 /
         100 -
@@ -55,6 +55,6 @@ constexpr long HOMING_CHUNK = -10;
 constexpr float HOMING_SPEED_RPS = 0.5f;
 constexpr float HOMING_ACCEL_RPS2 = 1.0f;
 constexpr float OPERATIONAL_SPEED_RPS = 6.0f;
-constexpr float OPERATIONAL_ACCEL_RPS2 = 10.0f;
+constexpr float OPERATIONAL_ACCEL_RPS2 = 7.0f;
 
 #endif // MOTOR_CONFIG_H_
