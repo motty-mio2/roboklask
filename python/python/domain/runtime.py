@@ -44,6 +44,9 @@ class Runtime:
         self.prev_striker_m: np.ndarray | None = None
         self.prev_time: float | None = None
         self.prev_vel = np.zeros(2, dtype=np.float64)
+        self.ball_vel_ema = np.zeros(2, dtype=np.float64)
+        self.striker_vel_ema = np.zeros(2, dtype=np.float64)
+        self.cmd_pos_m: np.ndarray | None = None
 
     def mcu_to_world_striker(self, striker: RobotXY) -> np.ndarray:
         """Convert MCU normalized striker coordinates to canonical board coordinates [m]."""
@@ -180,16 +183,28 @@ class Runtime:
         striker_m = self.mcu_to_world_striker(striker)
 
         if self.prev_time is None or self.prev_ball_m is None or self.prev_striker_m is None:
-            ball_vel = np.zeros(2, dtype=np.float64)
-            striker_vel = np.zeros(2, dtype=np.float64)
+            self.ball_vel_ema = np.zeros(2, dtype=np.float64)
+            self.striker_vel_ema = np.zeros(2, dtype=np.float64)
         else:
             dt = max(1e-3, min(0.2, now - self.prev_time))
-            ball_vel = np.clip((ball_m - self.prev_ball_m) / dt, -self.config.max_ball_vel, self.config.max_ball_vel)
-            striker_vel = np.clip(
+            raw_ball_vel = np.clip(
+                (ball_m - self.prev_ball_m) / dt, -self.config.max_ball_vel, self.config.max_ball_vel
+            )
+            raw_striker_vel = np.clip(
                 (striker_m - self.prev_striker_m) / dt,
                 -self.config.motor_max_velocity,
                 self.config.motor_max_velocity,
             )
+            alpha = 0.4
+            self.ball_vel_ema = alpha * raw_ball_vel + (1.0 - alpha) * self.ball_vel_ema
+            self.striker_vel_ema = alpha * raw_striker_vel + (1.0 - alpha) * self.striker_vel_ema
+            if float(np.linalg.norm(self.ball_vel_ema)) < 0.01:
+                self.ball_vel_ema[:] = 0.0
+            if float(np.linalg.norm(self.striker_vel_ema)) < 0.005:
+                self.striker_vel_ema[:] = 0.0
+
+        ball_vel = self.ball_vel_ema
+        striker_vel = self.striker_vel_ema
 
         self.prev_ball_m = ball_m
         self.prev_striker_m = striker_m
@@ -229,13 +244,21 @@ class Runtime:
         self.prev_vel = v_rate_limited
 
         v_cmd = self._apply_collision_avoidance(v_rate_limited, striker_m)
+        base_pos_m = striker_m if self.cmd_pos_m is None else self.cmd_pos_m
         next_pos_m = np.array(
             [
-                np.clip(striker_m[0] + v_cmd[0] * self.step_dt, x_min, x_max),
-                np.clip(striker_m[1] + v_cmd[1] * self.step_dt, y_min, y_max),
+                np.clip(base_pos_m[0] + v_cmd[0] * self.step_dt, x_min, x_max),
+                np.clip(base_pos_m[1] + v_cmd[1] * self.step_dt, y_min, y_max),
             ],
             dtype=np.float64,
         )
+        # Keep internal command position within 2.5cm of actual encoder feedback to prevent windup
+        err = next_pos_m - striker_m
+        err_norm = float(np.linalg.norm(err))
+        max_lead = 0.025
+        if err_norm > max_lead:
+            next_pos_m = striker_m + err * (max_lead / err_norm)
+        self.cmd_pos_m = next_pos_m
         return self.world_to_mcu_striker(next_pos_m)
 
 
