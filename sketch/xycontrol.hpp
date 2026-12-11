@@ -122,9 +122,14 @@ public:
     float clipped_y = constrain(pos.y, 0.0f, 1.0f);
 
     // 2. 正規化座標を絶対ステップ数（0〜XSTEP/YSTEP）に変換する
+    //    右端 (x_0_to_1=1.0) かつ後ろ (clipped_y=1.0) へ行くほど Y を補正する
     float x_0_to_1 = (clipped_x + 1.0f) / 2.0f;
     long target_step_x = (long)(XSTEP * x_0_to_1);
-    long target_step_y = (long)(YSTEP * clipped_y);
+    long target_step_y =
+        (long)(YSTEP * clipped_y + Y_SHEAR_AT_RIGHT * x_0_to_1 * clipped_y);
+    if (target_step_y < 0) {
+      target_step_y = 0;
+    }
 
     long target_s1 = (target_step_x + target_step_y) * resolution;
     long target_s2 = (-target_step_x + target_step_y) * resolution;
@@ -204,7 +209,9 @@ public:
     // X軸: 0.0〜1.0 から -1.0〜1.0 へ逆マッピング
     float x_0_to_1 = (float)sx / XSTEP;
     pos.x = x_0_to_1 * 2.0f - 1.0f;
-    pos.y = (float)sy / YSTEP;
+    float y_denom =
+        (float)YSTEP + (float)Y_SHEAR_AT_RIGHT * constrain(x_0_to_1, 0.0f, 1.0f);
+    pos.y = (y_denom > 1.0f) ? ((float)sy / y_denom) : 0.0f;
   }
 
   void resetX() {
